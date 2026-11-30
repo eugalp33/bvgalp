@@ -6,6 +6,7 @@ françaises sont la référence ; quelques équivalents anglais sont acceptés.
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -279,6 +280,8 @@ class Listing:
 
         auth: dict[str, str] = {}
         for k, v in (_get(d, "authenticite", "authenticity", default={}) or {}).items():
+            if v is None or v == "":
+                continue
             check = AUTH_CHECK_ALIASES.get(_norm_key(k))
             status = AUTH_STATUS_ALIASES.get(_norm_key(v))
             if check is None:
@@ -297,10 +300,14 @@ class Listing:
             score = score / 100 if score > 10 else score / 10 if score > 1 else score
 
         size = _get(d, "taille_annoncee", "size")
+        url = _get(d, "lien", "url")
+        item_id = _get(d, "id", default="")
+        if not item_id and url and (m := re.search(r"/items/(\d+)", str(url))):
+            item_id = m.group(1)   # même annonce Vinted → même identifiant dans l'historique
         return cls(
-            id=str(_get(d, "id", default="")),
+            id=str(item_id),
             title=str(title),
-            url=_get(d, "lien", "url"),
+            url=url,
             brand=_get(d, "marque", "brand"),
             model=_get(d, "modele", "model"),
             category=category,

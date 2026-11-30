@@ -23,10 +23,32 @@ from .text import cm, eur, normalize
 DEFAULT_DB = PROJECT_DIR / "data" / "historique.sqlite"
 
 
+def _expand(paths: list[Path]) -> list[Path]:
+    """Dossier → ses fichiers .json ; motif (*.json) développé ici car PowerShell ne le fait pas."""
+    out: list[Path] = []
+    for path in paths:
+        if path.is_dir():
+            out += sorted(path.glob("*.json"))
+        elif any(c in str(path) for c in "*?[") and not path.exists():
+            matches = sorted(Path().glob(str(path)))
+            if not matches:
+                raise FileNotFoundError(f"aucun fichier ne correspond à « {path} »")
+            out += matches
+        else:
+            out.append(path)
+    if not out:
+        raise FileNotFoundError("aucun fichier d'annonce (.json) trouvé")
+    return out
+
+
 def _load_listings(paths: list[Path]) -> list[Listing]:
     listings = []
-    for path in paths:
-        data = json.loads(path.read_text(encoding="utf-8"))
+    for path in _expand(paths):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{path.name} : JSON invalide (ligne {exc.lineno}) — "
+                             "vérifier les virgules et les guillemets") from exc
         for item in data if isinstance(data, list) else [data]:
             listings.append(Listing.from_dict(item))
     return listings
@@ -160,7 +182,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="commande", required=True)
 
     a = sub.add_parser("analyser", help="analyser et noter des annonces (fichiers JSON)")
-    a.add_argument("fichiers", nargs="+", type=Path)
+    a.add_argument("fichiers", nargs="+", type=Path,
+                   help="fichiers .json ou dossier qui les contient")
     a.add_argument("--sortie", type=Path, default=PROJECT_DIR / "fiches",
                    help="dossier des fiches Markdown")
     a.add_argument("--base", type=Path, default=DEFAULT_DB, help="historique SQLite")

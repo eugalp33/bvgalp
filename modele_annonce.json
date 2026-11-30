@@ -1,0 +1,19 @@
+{
+  "lien": "",
+  "titre": "",
+  "marque": "",
+  "categorie": "",
+  "taille_annoncee": "",
+  "prix": null,
+  "etat": "",
+  "description": "",
+  "mesures": {
+    "a_plat": {"taille": null, "cuisse": null, "genou": null, "bas": null, "poitrine": null},
+    "tour_complet": {"taille": null, "cuisse": null, "bas": null},
+    "longueurs": {"totale": null, "entrejambe": null, "manches": null, "longueur_corps": null}
+  },
+  "vendeur": {"evaluations": null, "note": null, "anciennete_jours": null, "annonces_en_serie": false},
+  "marche": {"prix_neuf": null, "comparables": []},
+  "authenticite": {"logo": "", "etiquette": "", "composition": ""},
+  "defauts": []
+}

@@ -1,0 +1,3 @@
+Rangez ici vos annonces à analyser (un fichier .json par annonce),
+en partant d'une copie de ../modele_annonce.json.
+Puis : python -m vinted_bot analyser annonces

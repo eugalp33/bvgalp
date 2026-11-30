@@ -111,3 +111,19 @@ def test_cli_reports_bad_input(tmp_path, capsys):
     bad.write_text(json.dumps({"titre": "x", "mesures": {"longueurs": {"cuisse": 30}}}))
     assert main(["analyser", str(bad), "--sans-historique", "--sortie", str(tmp_path)]) == 2
     assert "largeur" in capsys.readouterr().err
+
+
+def test_cli_accepts_folder_and_pattern(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(EXAMPLES.parent)
+    assert main(["analyser", "exemples", "--sans-historique", "--sortie", str(tmp_path)]) == 0
+    assert main(["analyser", "exemples/0*.json", "--sans-historique",
+                 "--sortie", str(tmp_path)]) == 0
+    assert len(list(tmp_path.glob("*.md"))) == 5
+
+
+def test_template_with_title_is_valid(cfg):
+    data = json.loads((EXAMPLES.parent / "modele_annonce.json").read_text(encoding="utf-8"))
+    data.update(titre="Jean Evisu", lien="https://www.vinted.fr/items/123456-jean-evisu", prix=50)
+    listing = Listing.from_dict(data)
+    assert listing.id == "123456" and listing.measurements.is_empty()
+    assert evaluate(listing, cfg).score > 0
