@@ -1,0 +1,13 @@
+{
+  "id": "exemple-human-made",
+  "titre": "Sweat Human Made heart logo crewneck",
+  "marque": "Human Made",
+  "taille_annoncee": "L",
+  "prix": 110,
+  "etat": "Bon état",
+  "description": "Sweat Human Made acheté au Japon, porté une saison. Coupe un peu oversize.",
+  "photos": ["photo1.jpg", "photo2.jpg", "photo3.jpg"],
+  "vendeur": {"evaluations": 15, "note": 4.8, "anciennete_jours": 700},
+  "marche": {"prix_neuf": 230, "comparables": [95, 120, 105]},
+  "authenticite": {"logo": "ok", "etiquette": "absent"}
+}

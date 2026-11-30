@@ -1,0 +1,125 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# PROFIL DE STYLE ET DE TAILLES — bot personnel Vinted
+# Source : cahier des charges (§1 à §6). À enrichir au fil du temps : le bot relit
+# ce fichier à chaque lancement. Toutes les mesures sont en centimètres.
+# ─────────────────────────────────────────────────────────────────────────────
+
+[corps]                 # mensurations corporelles (§1)
+taille = 184
+poids = 81              # indicatif, peut évoluer : ne remplace jamais les mesures
+poitrine = 104
+tour_de_taille = 82
+hanches = 86
+entrejambe = 89
+cuisse = 57
+epaules = 47
+longueur_bras = 65
+
+# ── Référence principale pour les pantalons et jeans (§2) ───────────────────
+# Les mesures à plat et en tour complet sont conservées TELLES QUELLES et jamais
+# mélangées : le bot compare une mesure à plat à une référence à plat, un tour
+# complet à un tour complet, et signale toute conversion (×2 / ÷2) comme moins fiable.
+[pantalon_reference]
+nom = "ARTE Antwerp – Ribstop Fabric Pants Black"
+taille_etiquette = "36"
+lien = ""               # ← coller ici le lien de la fiche produit ARTE
+porte = "Avec une ceinture, deux revers en bas"
+coupe_recherchee = "Très large, ample et droite ; volume conservé jusqu'en bas ; pas de resserrement marqué à la cheville ; assez long pour casser sur la chaussure et faire deux revers. Le tombé et le volume priment sur l'ajustement exact à la taille."
+
+[pantalon_reference.tour_complet]
+taille = 91
+cuisse = 66
+genou = 62
+bas = 58
+
+[pantalon_reference.a_plat]
+cuisse = 32
+bas = 28
+
+[pantalon_reference.longueurs]
+totale = 100
+# entrejambe = 0        # ← à mesurer sur l'ARTE : beaucoup d'annonces ne donnent que l'entrejambe
+# montant = 0           # ← hauteur de fourche (optionnel)
+
+# ── Hauts : pulls, sweats, mailles (§3) ─────────────────────────────────────
+[hauts]
+coupe_recherchee = "Intermédiaire : ni trop ample, ni près du corps"
+# Estimation générique quand l'annonce n'a ni mesures ni guide des tailles :
+# avec 104 cm de poitrine, vous êtes à la limite M / L des guides standards.
+taille_generique_probable = "L"
+tailles_generiques_risquees = ["M", "XL"]
+
+[[hauts.references]]    # repère propre à CE modèle : jamais généralisé à toute la marque
+marque = "C.P. Company"
+modele = "Diagonal Raised Fleece Goggle Sweatshirt"
+taille = "L"
+retour = "Bonne coupe / bonne taille"
+ok = true
+
+[[hauts.references]]
+marque = "C.P. Company"
+modele = "Diagonal Raised Fleece Goggle Sweatshirt"
+taille = "M"
+retour = "Trop serré"
+ok = false
+
+# ── Marques (§4 et §5) ───────────────────────────────────────────────────────
+# Base de recherche : ni une hiérarchie stricte, ni une esthétique unique.
+[marques]
+coups_de_coeur = ["Human Made", "Evisu", "Axel Arigato", "Gramicci", "ICECREAM"]
+streetwear = ["ARTE", "BAPE", "ICECREAM", "Billionaire Boys Club", "Stüssy", "Palace", "Corteiz", "Carhartt", "Polar", "Cactus Plant Flea Market", "Human Made", "Evisu", "Tell Them Why Not", "Undercover"]
+premium = ["Maison Margiela", "Burberry", "Amiri", "Acne Studios", "Rick Owens", "Yohji Yamamoto", "Raf Simons", "Sunflower", "Joshua Samuels", "GANT"]
+outdoor = ["Axel Arigato", "Salomon", "Arc'teryx", "Gramicci", "Nike ACG"]
+basiques = ["Uniqlo"]
+
+[marques.a_decouvrir]   # suggestions de l'assistant, NON confirmées (§5)
+"Our Legacy" = "Mode contemporaine, coupes et matières travaillées"
+"Pleasures" = "Streetwear graphique et inspirations alternatives"
+"Andersson Bell" = "Mode contemporaine et mélange de styles"
+"Brain Dead" = "Univers créatif, graphique et underground"
+"ROA" = "Mode technique, outdoor et chaussures"
+"Kiko Kostadinov" = "Design expérimental, coupes et détails techniques"
+
+[marques.alias]         # autres écritures reconnues dans le champ marque ou le titre
+"ARTE" = ["ARTE Antwerp"]
+"BAPE" = ["A Bathing Ape", "Bathing Ape"]
+"ICECREAM" = ["Ice Cream", "Icecream"]
+"Billionaire Boys Club" = ["BBC"]
+"Stüssy" = ["Stussy"]
+"Palace" = ["Palace Skateboards"]
+"Carhartt" = ["Carhartt WIP"]
+"Polar" = ["Polar Skate Co", "Polar Skate"]
+"Cactus Plant Flea Market" = ["CPFM"]
+"Human Made" = ["HumanMade"]
+"Evisu" = ["Evisu Japan"]
+"Maison Margiela" = ["Margiela", "Maison Martin Margiela"]
+"Rick Owens" = ["Rick Owens DRKSHDW", "DRKSHDW"]
+"Yohji Yamamoto" = ["Yohji Yamamoto Pour Homme"]
+"Arc'teryx" = ["Arcteryx"]
+"Nike ACG" = ["ACG"]
+"Brain Dead" = ["Braindead"]
+
+# ── Style (§6) ───────────────────────────────────────────────────────────────
+[style]
+# Mots-clés qui rapprochent (+) ou éloignent (−) une annonce de vos goûts.
+# À remplir à partir des photos d'inspiration — vide pour l'instant.
+mots_cles_plus = []
+mots_cles_moins = []
+
+# ── Recherche sur Vinted (§7-A) ──────────────────────────────────────────────
+[recherche]
+domaine = "www.vinted.fr"
+
+[recherche.nom_de_recherche]   # nom tapé dans la recherche quand le nom court est ambigu
+"ARTE" = "Arte Antwerp"
+"Polar" = "Polar Skate"
+"Carhartt" = "Carhartt WIP"
+
+[recherche.mots_cles]   # termes ajoutés au nom de la marque, par catégorie
+pantalon = ["pantalon", "jean", "baggy", "cargo"]
+haut = ["sweat", "pull", "hoodie", "t-shirt"]
+veste = ["veste", "jacket"]
+chaussures = ["sneakers", "chaussures"]
+
+# [recherche.prix_max]  # budget maximum par catégorie, en euros (optionnel)
+# pantalon = 150

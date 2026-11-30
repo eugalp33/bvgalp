@@ -1,0 +1,104 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# RÉGLAGES DU BOT — comment il juge les annonces (§8 à §12)
+# Le profil (profil.toml) décrit QUI vous êtes ; ce fichier décrit COMMENT noter.
+# ─────────────────────────────────────────────────────────────────────────────
+
+[notation]              # pondération sur 100 (§10)
+style = 30
+taille_coupe = 25
+prix = 20
+authenticite = 15
+etat = 10
+
+[notation.verdicts]     # seuils de note
+excellente_trouvaille = 80
+recommande = 65
+a_considerer = 50
+
+[notation.plafonds]     # note maximale quand un critère d'exclusion est atteint
+suspect = 35            # risque de contrefaçon « Suspect » : malus majeur / exclusion (§8)
+taille_incompatible = 45
+coupe_incompatible = 49 # pantalon nettement plus étroit / fuselé que la référence
+
+[taille_coupe]
+pantalon_part_taille = 0.4   # pantalons : le tombé et le volume priment sur la taille exacte
+haut_part_taille = 0.6
+mesure_manquante = 0.4       # crédit accordé à une mesure absente (à demander au vendeur)
+
+[tolerances.pantalon]   # rapport « mesure de l'annonce ÷ mesure de référence ARTE »
+taille_ok = [0.95, 1.06]
+taille_limite = [0.92, 1.12]
+cuisse_ok = [0.95, 1.20]
+cuisse_limite = [0.88, 1.30]
+genou_ok = [0.92, 1.25]
+genou_limite = [0.85, 1.35]
+bas_ok = [0.92, 1.25]
+bas_limite = [0.85, 1.35]
+longueur_ok = [0.98, 1.10]
+longueur_limite = [0.95, 1.14]
+entrejambe_ok = [0.98, 1.10]
+entrejambe_limite = [0.95, 1.14]
+fuselage_ok = 0.80      # rapport bas ÷ cuisse (même méthode de mesure) — ARTE ≈ 0,88
+fuselage_limite = 0.72
+marge_taille_corps = 2  # cm : tour du pantalon ≥ tour de taille corporel + cette marge
+
+[tolerances.haut]       # en cm
+aisance_ok = [8, 20]    # tour du vêtement − tour de poitrine : coupe intermédiaire
+aisance_limite = [4, 26]
+epaules_ok = [-2, 5]    # écart avec la largeur d'épaules
+epaules_limite = [-4, 9]
+manches_ok = [-3, 5]    # écart avec la longueur de bras
+manches_limite = [-6, 8]
+longueur_ok = [70, 80]  # longueur du corps (valeur absolue)
+longueur_limite = [66, 84]
+
+[tolerances.veste]
+aisance_ok = [12, 28]
+aisance_limite = [6, 34]
+epaules_ok = [-1, 6]
+epaules_limite = [-3, 10]
+manches_ok = [-2, 6]
+manches_limite = [-5, 9]
+longueur_ok = [70, 85]
+longueur_limite = [64, 92]
+
+[prix.seuils]           # rapport « prix ÷ valeur de marché » (§9)
+excellente_affaire = 0.65
+interessant = 0.85
+correct = 1.05
+trop_cher = 1.30        # au-delà : mauvaise affaire
+trop_beau_pour_etre_vrai = 0.35   # en dessous : signal de contrefaçon possible
+
+[prix.decote]           # valeur d'occasion ≈ prix neuf × coefficient (estimation grossière)
+neuf_avec_etiquette = 0.65
+neuf_sans_etiquette = 0.55
+tres_bon_etat = 0.45
+bon_etat = 0.35
+satisfaisant = 0.20
+
+[prix.rarete]           # multiplicateur de valeur selon la demande
+commune = 1.0
+recherchee = 1.2
+rare = 1.4
+
+[frais]                 # À VÉRIFIER sur Vinted : les frais peuvent changer
+protection_acheteur_fixe = 0.70
+protection_acheteur_taux = 0.05
+envoi_estime = 4.0
+
+[authenticite]          # §8
+# Marques très ciblées par la contrefaçon (liste indicative, à ajuster) :
+# des photos d'étiquettes y sont exigées avant tout « risque faible ».
+marques_tres_contrefaites = [
+  "BAPE", "Stüssy", "Palace", "Corteiz", "Cactus Plant Flea Market", "Human Made",
+  "Evisu", "Billionaire Boys Club", "ICECREAM", "Maison Margiela", "Burberry", "Amiri",
+  "Rick Owens", "Arc'teryx", "Acne Studios", "Raf Simons", "Undercover", "Salomon",
+  "Nike", "Nike ACG", "Supreme", "Off-White", "Chrome Hearts", "Gallery Dept",
+  "Stone Island", "C.P. Company", "Moncler",
+]
+vendeur_min_evaluations = 3
+vendeur_note_min = 4.3
+vendeur_anciennete_min_jours = 30
+
+[alertes]               # §12
+seuil = 75              # note à partir de laquelle une annonce mérite une vérification rapide

@@ -1,0 +1,13 @@
+{
+  "id": "exemple-gramicci",
+  "titre": "Pantalon Gramicci ripstop coupe loose kaki",
+  "marque": "Gramicci",
+  "taille_annoncee": "L",
+  "prix": 45,
+  "etat": "Très bon état",
+  "description": "Pantalon Gramicci en ripstop, coupe ample et droite, ceinture réglable.\nMesures à plat :\nTaille 45 cm\nCuisse 34 cm\nGenou 31 cm\nBas 28 cm\nLongueur totale 104 cm\nEntrejambe 78 cm\nPorté quelques fois.",
+  "photos": ["photo1.jpg", "photo2.jpg", "photo3.jpg", "photo4.jpg"],
+  "vendeur": {"evaluations": 64, "note": 4.9, "anciennete_jours": 1100},
+  "marche": {"prix_neuf": 129, "comparables": [55, 60, 49, 65, 58]},
+  "authenticite": {"logo": "ok", "etiquette": "ok", "composition": "ok"}
+}
