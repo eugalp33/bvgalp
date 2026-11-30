@@ -5,7 +5,6 @@ pose des questions simples.
 """
 from __future__ import annotations
 
-import html
 import json
 import os
 import re
@@ -28,21 +27,22 @@ CATEGORIES = {"1": "pantalon", "2": "haut", "3": "veste", "4": "chaussures", "5"
 PHOTO_STATUS = {"o": "ok", "n": "absent", "x": "incoherent", "?": "douteux"}
 
 MENU = """
-════════════════════════════════════════════
-               BOT VINTED
-════════════════════════════════════════════
-  1. Analyser une nouvelle annonce
-  2. Vérifier vite les mesures d'une annonce
-  3. Réanalyser toutes mes annonces enregistrées
-  4. Ouvrir les liens de recherche Vinted
-  5. Voir mon profil
-  6. Modifier mon profil (Bloc-notes)
-  7. Tester sur les annonces d'exemple
+════════════════════════════════════════════════════
+                    BOT VINTED
+════════════════════════════════════════════════════
+  1. Analyser une annonce (copier-coller la page)
+  2. Mes recherches Vinted sur mesure
+  3. Vérifier vite les mesures d'une description
+  4. Analyser une annonce en répondant à des questions
+  5. Réanalyser toutes mes annonces enregistrées
+  6. Voir mon profil
+  7. Modifier mon profil (Bloc-notes)
+  8. Tester sur les annonces d'exemple
   0. Quitter
-════════════════════════════════════════════"""
+════════════════════════════════════════════════════"""
 
 
-# ─── Petites aides pour poser des questions ──────────────────────────────────
+# ─── Petites aides ───────────────────────────────────────────────────────────
 
 def ask(question: str) -> str:
     return input(f"{question} ").strip()
@@ -64,25 +64,55 @@ def ask_numbers(question: str) -> list[float]:
 
 
 def ask_text(question: str) -> str:
+    """Texte collé à la main : se termine par une ligne « fin »."""
     print(question)
-    print("   (colle le texte, puis tape  fin  sur une nouvelle ligne et Entrée ;"
-          " Entrée tout de suite pour passer)")
+    print("   (colle avec un clic droit, puis tape  fin  sur une nouvelle ligne et Entrée)")
     lines: list[str] = []
-    empty = 0
     while True:
         line = input()
         if line.strip().lower() == "fin":
             break
-        if not line.strip():
-            if not lines:
-                return ""
-            empty += 1
-            if empty >= 2:
-                break
-        else:
-            empty = 0
         lines.append(line)
     return "\n".join(lines).strip()
+
+
+def read_clipboard() -> str:
+    """Contenu du presse-papier (ce que la personne vient de copier)."""
+    try:
+        import tkinter
+        root = tkinter.Tk()
+        root.withdraw()
+        try:
+            return root.clipboard_get()
+        finally:
+            root.destroy()
+    except Exception:
+        pass
+    if os.name == "nt":
+        try:
+            out = subprocess.run(
+                ["powershell", "-NoProfile", "-Command",
+                 "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Clipboard -Raw"],
+                capture_output=True, timeout=15)
+            return out.stdout.decode("utf-8", errors="replace")
+        except Exception:
+            pass
+    if sys.platform == "darwin":
+        try:
+            return subprocess.run(["pbpaste"], capture_output=True, timeout=15).stdout.decode(
+                "utf-8", errors="replace")
+        except Exception:
+            pass
+    return ""
+
+
+def copied_text(what: str, min_length: int) -> str:
+    """Lit le presse-papier ; si ça échoue, propose de coller à la main."""
+    text = read_clipboard()
+    if len(text.strip()) >= min_length:
+        return text
+    print(f"\nJe ne trouve pas {what} dans le presse-papier.")
+    return ask_text("Colle-le ici à la place :")
 
 
 def open_path(path: Path) -> None:
@@ -97,31 +127,16 @@ def slug(text: str) -> str:
     return re.sub(r"\s+", "-", key(text))[:50] or "annonce"
 
 
-# ─── Actions du menu ─────────────────────────────────────────────────────────
-
-def nouvelle_annonce() -> None:
-    from vinted_bot.cli import main as cli
-    from vinted_bot.models import Listing
-
-    print("\nRéponds aux questions (Entrée = je ne sais pas / je passe).\n")
-    lien = ask("Lien de l'annonce Vinted :")
-    titre = ""
-    while not titre:
-        titre = ask("Titre de l'annonce :")
-    marque = ask("Marque :")
-    cat = CATEGORIES.get(ask("Catégorie ? 1 pantalon/jean · 2 haut (sweat, pull, t-shirt) · "
-                             "3 veste · 4 chaussures · 5 autre :"))
-    taille = ask("Taille indiquée (ex. W34, L, 42) :")
-    prix = ask_number("Prix demandé en € :")
-    etat = ETATS.get(ask("État ? 1 Neuf avec étiquette · 2 Neuf sans étiquette · "
-                         "3 Très bon état · 4 Bon état · 5 Satisfaisant :"))
-    description = ask_text("\nDescription du vendeur (avec ses mesures s'il en donne) :")
-
-    print("\nFacultatif, pour mieux juger le prix et l'authenticité :")
+def extra_questions(data: dict) -> None:
+    """Infos facultatives qui affinent le prix et l'authenticité."""
+    if not data.get("lien"):
+        data["lien"] = ask("Lien de l'annonce (Entrée pour passer) :")
     comparables = ask_numbers("Prix d'annonces similaires vues sur Vinted (ex. 50 60 55) :")
     prix_neuf = ask_number("Prix neuf en boutique, si tu le connais :")
-    evaluations = ask_number("Nombre d'évaluations du vendeur :")
+    data["marche"] = {"prix_neuf": prix_neuf, "comparables": comparables}
     note = ask_number("Note du vendeur sur 5 :")
+    if note is not None:
+        data.setdefault("vendeur", {})["note"] = note
     print("Photos — o = vu, ça a l'air bon · n = pas de photo · x = quelque chose cloche · "
           "Entrée = pas regardé")
     auth = {}
@@ -131,28 +146,117 @@ def nouvelle_annonce() -> None:
         status = PHOTO_STATUS.get(ask(f"   {label} ?").lower()[:1])
         if status:
             auth[key] = status
+    data["authenticite"] = auth
 
-    data = {
-        "lien": lien, "titre": titre, "marque": marque, "categorie": cat or "",
-        "taille_annoncee": taille, "prix": prix, "etat": etat or "", "description": description,
-        "vendeur": {"evaluations": int(evaluations) if evaluations is not None else None,
-                    "note": note},
-        "marche": {"prix_neuf": prix_neuf, "comparables": comparables},
-        "authenticite": auth,
-    }
+
+def save_and_analyse(data: dict, raw_text: str = "") -> None:
+    from vinted_bot.cli import main as cli
+    from vinted_bot.models import Listing
+
     listing = Listing.from_dict(data)   # vérifie que tout est lisible avant d'enregistrer
     ANNONCES.mkdir(exist_ok=True)
-    path = ANNONCES / f"{slug(f'{marque} {titre}')}-{listing.id[:6]}.json"
+    brand, title = data.get("marque") or "", data["titre"]
+    name = f"{slug(brand + ' ' + title)}-{listing.id[:6]}"
+    path = ANNONCES / f"{name}.json"
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-
+    if raw_text:
+        brut = ANNONCES / "brut"
+        brut.mkdir(exist_ok=True)
+        (brut / f"{name}.txt").write_text(raw_text, encoding="utf-8")
     print("\n" + "─" * 60 + "\n")
     cli(["analyser", str(path)])
     print(f"\nAnnonce enregistrée dans le dossier « annonces » ({path.name}).")
 
 
+# ─── Actions du menu ─────────────────────────────────────────────────────────
+
+def analyser_page() -> None:
+    from vinted_bot.extract import detect_category
+    from vinted_bot.paste import parse_listing_page
+    from vinted_bot.text import eur
+
+    print("\n  1. Sur ton PC, ouvre l'annonce Vinted dans ton navigateur.")
+    print("  2. Clique dans la page, fais Ctrl+A (tout sélectionner) puis Ctrl+C (copier).")
+    input("  3. Reviens ici et appuie sur Entrée... ")
+    raw = copied_text("la page de l'annonce", 40)
+    if not raw:
+        return
+    data = parse_listing_page(raw).data
+
+    fields = [("titre", "Titre"), ("marque", "Marque"), ("taille_annoncee", "Taille"),
+              ("prix", "Prix"), ("etat", "État")]
+
+    def show() -> None:
+        print("\nVoici ce que j'ai lu :")
+        for key, label in fields:
+            value = data.get(key)
+            shown = eur(value) if key == "prix" and value is not None else value
+            print(f"   {label:<8}: {shown if shown not in (None, '') else '— pas trouvé'}")
+        if data.get("envoi") is not None:
+            print(f"   {'Envoi':<8}: {eur(data['envoi'])}")
+        desc = (data.get("description") or "").replace("\n", " ")
+        print(f"   {'Descr.':<8}: {desc[:110] + '…' if len(desc) > 110 else desc or '— pas trouvée'}")
+
+    show()
+    if ask("\nC'est bon ? (Entrée = oui · c = corriger)").lower().startswith("c"):
+        print("Pour chaque ligne : Entrée garde la valeur, sinon tape la bonne.")
+        for key, label in fields:
+            current = data.get(key)
+            new = ask(f"   {label} [{current if current not in (None, '') else '—'}] :")
+            if new:
+                data[key] = new
+        if ask("Corriger la description ? (o/N)").lower().startswith("o"):
+            data["description"] = ask_text("Nouvelle description :")
+
+    while not data.get("titre"):
+        data["titre"] = ask("Titre de l'annonce (obligatoire) :")
+    if data.get("prix") in (None, ""):
+        data["prix"] = ask_number("Prix demandé en € :")
+    if not data.get("etat"):
+        data["etat"] = ETATS.get(ask("État ? 1 Neuf avec étiquette · 2 Neuf sans étiquette · "
+                                     "3 Très bon état · 4 Bon état · 5 Satisfaisant :"), "")
+    elif data["etat"] in ETATS:
+        data["etat"] = ETATS[data["etat"]]
+    if detect_category(data["titre"], data.get("description", "")) is None:
+        data["categorie"] = CATEGORIES.get(ask(
+            "Catégorie ? 1 pantalon/jean · 2 haut · 3 veste · 4 chaussures · 5 autre :"), "")
+
+    if ask("Ajouter des infos en plus (prix d'autres annonces, photos d'étiquettes) ? (o/N)"
+           ).lower().startswith("o"):
+        extra_questions(data)
+    save_and_analyse(data, raw)
+
+
+def nouvelle_annonce_questions() -> None:
+    print("\nRéponds aux questions (Entrée = je ne sais pas / je passe).\n")
+    data: dict = {"lien": ask("Lien de l'annonce Vinted :")}
+    data["titre"] = ""
+    while not data["titre"]:
+        data["titre"] = ask("Titre de l'annonce :")
+    data["marque"] = ask("Marque :")
+    data["categorie"] = CATEGORIES.get(ask(
+        "Catégorie ? 1 pantalon/jean · 2 haut (sweat, pull, t-shirt) · 3 veste · "
+        "4 chaussures · 5 autre :"), "")
+    data["taille_annoncee"] = ask("Taille indiquée (ex. W34, L, 42) :")
+    data["prix"] = ask_number("Prix demandé en € :")
+    data["etat"] = ETATS.get(ask("État ? 1 Neuf avec étiquette · 2 Neuf sans étiquette · "
+                                 "3 Très bon état · 4 Bon état · 5 Satisfaisant :"), "")
+    if ask("Ajouter la description du vendeur ? (o/N)").lower().startswith("o"):
+        print("Copie la description sur Vinted (Ctrl+C), puis appuie sur Entrée.")
+        input()
+        data["description"] = copied_text("de description", 5)
+    evaluations = ask_number("Nombre d'évaluations du vendeur :")
+    if evaluations is not None:
+        data["vendeur"] = {"evaluations": int(evaluations)}
+    print("\nFacultatif :")
+    extra_questions(data)
+    save_and_analyse(data)
+
+
 def verifier_mesures() -> None:
     from vinted_bot.cli import main as cli
-    texte = ask_text("\nColle la description du vendeur :")
+    input("\nCopie la description du vendeur (Ctrl+C), puis appuie sur Entrée ici... ")
+    texte = copied_text("de description", 5)
     if not texte:
         return
     taille = ask("Taille indiquée (ex. W34, L) — Entrée pour passer :")
@@ -173,30 +277,13 @@ def reanalyser() -> None:
 
 def recherches() -> None:
     from vinted_bot.profile import load_config
-    from vinted_bot.search import build_searches
-    cat = CATEGORIES.get(ask("\nCatégorie ? 1 pantalon · 2 haut · 3 veste · 4 chaussures · "
-                             "Entrée = juste les marques :"))
-    if cat == "autre":
-        cat = None
-    scope = {"2": "toutes", "3": "a_decouvrir"}.get(
-        ask("Marques ? 1 coups de cœur · 2 toutes mes marques · 3 à découvrir :"),
-        "coups_de_coeur")
-    groups = build_searches(load_config(), scope, cat)
-    items = "".join(
-        f"<h2>{html.escape(brand)}</h2><ul>" + "".join(
-            f'<li><a href="{html.escape(url)}" target="_blank">{html.escape(q)}</a></li>'
-            for q, url in queries) + "</ul>"
-        for brand, queries in groups)
-    page = (
-        "<!doctype html><meta charset='utf-8'><title>Recherches Vinted</title>"
-        "<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:2rem auto;"
-        "padding:0 1rem}a{color:#007782}li{margin:.3rem 0}</style>"
-        "<h1>Recherches Vinted</h1><p>Clique sur une recherche, puis « Sauvegarder la "
-        "recherche » dans Vinted pour être prévenu des nouvelles annonces.</p>" + items)
+    from vinted_bot.search import render_search_page
     FICHES.mkdir(exist_ok=True)
-    out = FICHES / "recherches.html"
-    out.write_text(page, encoding="utf-8")
-    print(f"\n{sum(len(q) for _, q in groups)} liens créés.")
+    out = FICHES / "mes-recherches-vinted.html"
+    out.write_text(render_search_page(load_config()), encoding="utf-8")
+    print("\nTa page de recherches s'ouvre dans ton navigateur.")
+    print("Clique sur une recherche, coche ta taille, puis « Sauvegarder la recherche » :")
+    print("Vinted te notifiera tout seul des nouvelles annonces.")
     open_path(out)
 
 
@@ -222,8 +309,9 @@ def exemples() -> None:
     cli(["analyser", "exemples", "--sans-historique"])
 
 
-ACTIONS = {"1": nouvelle_annonce, "2": verifier_mesures, "3": reanalyser, "4": recherches,
-           "5": profil, "6": modifier_profil, "7": exemples}
+ACTIONS = {"1": analyser_page, "2": recherches, "3": verifier_mesures,
+           "4": nouvelle_annonce_questions, "5": reanalyser, "6": profil,
+           "7": modifier_profil, "8": exemples}
 
 
 def main() -> None:

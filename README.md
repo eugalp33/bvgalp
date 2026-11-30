@@ -12,10 +12,20 @@ Python ≥ 3.11, **aucune dépendance** (pytest seulement pour les tests).
 
 1. Installer Python depuis python.org, en cochant « Add python.exe to PATH ».
 2. Télécharger ce dépôt (bouton vert « Code » → « Download ZIP ») et l'extraire.
-3. Double-cliquer sur **`Lancer le bot.bat`** : un menu s'ouvre et pose des questions
-   (analyser une annonce, vérifier des mesures, liens de recherche, profil…).
+3. Double-cliquer sur **`Lancer le bot.bat`** (sur Mac : `python3 lancer.py` dans le Terminal).
 
-Les annonces analysées sont gardées dans `annonces/`, les fiches dans `fiches/`.
+Utilisation au quotidien :
+
+1. **Une seule fois** — menu « 2. Mes recherches Vinted sur mesure » : une page s'ouvre avec
+   les recherches faites pour toi (tes marques, coupes larges) et les tailles à cocher,
+   calculées depuis ton profil. Sauvegarde-les dans Vinted : l'appli te notifie toute seule
+   à chaque nouvelle annonce.
+2. **Quand une annonce t'intéresse** — ouvre-la sur ton PC, Ctrl+A puis Ctrl+C, et choisis
+   « 1. Analyser une annonce » : le bot lit la page copiée, te montre ce qu'il a compris,
+   puis donne la note et la fiche.
+
+Les annonces analysées sont gardées dans `annonces/` (copie brute dans `annonces/brut/`),
+les fiches dans `fiches/`.
 
 ## Utilisation
 
@@ -33,8 +43,9 @@ python -m pytest                                  # tests
   les annonces déjà vues sans changement de prix.
 - `mesures` sert à coller la description d'un vendeur pour voir instantanément comment
   ses mesures se comparent à votre pantalon ARTE ou à vos mensurations.
-- `recherches` génère des liens de recherche Vinted. Dans Vinted, « Sauvegarder la
-  recherche » active les notifications officielles de nouvelles annonces.
+- `recherches --page` génère la page des recherches sur mesure (`profil.toml`, section
+  `recherche.ciblees`). Dans Vinted, « Sauvegarder la recherche » active les notifications
+  officielles de nouvelles annonces.
 
 ## Fichiers à modifier
 
@@ -108,9 +119,10 @@ Règles du cahier des charges respectées dans le code :
 ## État d'avancement (priorités du §13)
 
 1. ✅ Profil de style et de tailles (`profil.toml`), avec contrôles de cohérence.
-2. ◐ Recherche : liens de recherche par marque × catégorie ; extraction des mesures et de
-   la catégorie depuis des titres / descriptions imprécis. **Pas encore** de récupération
-   automatique des annonces.
+2. ◐ Recherche : recherches sur mesure + tailles à cocher, à sauvegarder dans Vinted (alertes
+   officielles) ; lecture d'une page d'annonce copiée ; extraction des mesures depuis des
+   descriptions imprécises. Pas de récupération automatique : les conditions d'utilisation
+   de Vinted interdisent l'aspiration du site par des programmes.
 3. ◐ Analyse coupe / taille complète ; authenticité à partir d'indices renseignés.
    **Pas encore** d'analyse automatique des photos ni de recherche web du modèle.
 4. ✅ Notation /100, verdict, classement, fiche, message type au vendeur.

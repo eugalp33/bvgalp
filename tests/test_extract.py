@@ -17,6 +17,14 @@ def test_explicit_methods_are_never_mixed():
     assert ms.flat == {"thigh": 30}          # la 2e mesure de cuisse n'écrase pas la 1re
 
 
+def test_next_measure_does_not_leak_its_method():
+    ms = extract_measurements("Cuisse 33 / bas 27 / tour de taille 90 cm", "pants")
+    assert ms.flat == {"thigh": 33, "hem": 27}
+    assert ms.circumference == {"waist": 90}
+    ms = extract_measurements("bas 27 tour de taille 90", "pants")
+    assert ms.flat == {"hem": 27}
+
+
 def test_method_inferred_from_value_is_flagged():
     ms = extract_measurements("Cuisse 35 / Bas de jambe 30 cm", "pants")
     assert ms.flat == {"thigh": 35, "hem": 30}

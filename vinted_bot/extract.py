@@ -77,10 +77,12 @@ def _resolve(key: str, category: str | None) -> str | None:
 
 def _context(text: str, start: int, end: int) -> str:
     before = text[max(0, start - 14):start]
-    cut = max(before.rfind(c) for c in "\n;,:0123456789")
+    cut = max(before.rfind(c) for c in "\n;,:/|•·0123456789")
     if cut >= 0:
         before = before[cut + 1:]
-    after = re.split(r"[\n;,]|\d", text[end:end + 16])[0]
+    # le contexte suivant s'arrête au séparateur ou à la mesure suivante
+    after = re.split(r"[\n;,/|•·]|\d", text[end:end + 16])[0]
+    after = _ANY_LABEL.split(after)[0]
     return before + text[start:end] + after
 
 

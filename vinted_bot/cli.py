@@ -16,7 +16,7 @@ from .models import CATEGORY_ALIASES, CATEGORY_LABELS, MEASURE_LABELS, METHOD_LA
 from .profile import (DEFAULT_PROFILE, DEFAULT_SETTINGS, PROJECT_DIR, TIER_LABELS, Config,
                       load_config, profile_warnings)
 from .report import ICON, render_fiche, render_summary
-from .search import CATEGORIES, SCOPES, build_searches
+from .search import CATEGORIES, SCOPES, build_searches, render_search_page
 from .store import History
 from .text import cm, eur, normalize
 
@@ -88,6 +88,12 @@ def cmd_analyser(args: argparse.Namespace, cfg: Config) -> int:
 
 
 def cmd_recherches(args: argparse.Namespace, cfg: Config) -> int:
+    if args.page:
+        out = PROJECT_DIR / "fiches" / "mes-recherches-vinted.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(render_search_page(cfg), encoding="utf-8")
+        print(f"Page de recherches sur mesure : {out}")
+        return 0
     scope_label = {"coups_de_coeur": "coups de cœur", "toutes": "toutes vos marques",
                    "a_decouvrir": "marques à découvrir"}[args.marques]
     title = f"# Recherches Vinted — {scope_label}"
@@ -196,6 +202,8 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("recherches", help="liens de recherche Vinted générés depuis le profil")
     r.add_argument("--categorie", choices=CATEGORIES)
     r.add_argument("--marques", choices=SCOPES, default="coups_de_coeur")
+    r.add_argument("--page", action="store_true",
+                   help="page HTML des recherches sur mesure (profil.toml → recherche.ciblees)")
     r.set_defaults(func=cmd_recherches)
 
     m = sub.add_parser("mesures", help="extraire les mesures d'une description et les comparer")
