@@ -10,14 +10,12 @@ Python ≥ 3.11, **aucune dépendance** (pytest seulement pour les tests).
 
 ## Démarrage rapide (Windows)
 
-1. Installer Python 3.11 ou plus récent depuis python.org, en cochant « Add python.exe to PATH ».
-2. Télécharger ce dépôt (bouton vert « Code » → « Download ZIP ») et le décompresser.
-3. Ouvrir le dossier, taper `powershell` dans la barre d'adresse de l'explorateur, Entrée.
-4. Lancer `python -m vinted_bot profil` (ou `py -m vinted_bot profil`).
+1. Installer Python depuis python.org, en cochant « Add python.exe to PATH ».
+2. Télécharger ce dépôt (bouton vert « Code » → « Download ZIP ») et l'extraire.
+3. Double-cliquer sur **`Lancer le bot.bat`** : un menu s'ouvre et pose des questions
+   (analyser une annonce, vérifier des mesures, liens de recherche, profil…).
 
-Pour une vraie annonce : copier `modele_annonce.json` dans `annonces/`, le remplir avec
-le Bloc-notes, puis lancer `python -m vinted_bot analyser annonces`. La fiche apparaît
-dans `fiches/`.
+Les annonces analysées sont gardées dans `annonces/`, les fiches dans `fiches/`.
 
 ## Utilisation
 
