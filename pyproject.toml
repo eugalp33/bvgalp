@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vinted-bot"
+version = "0.1.0"
+description = "Bot personnel Vinted : profil de style, analyse de coupe, authenticité, prix et notation"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+vinted-bot = "vinted_bot.cli:main"
+
+[tool.setuptools]
+packages = ["vinted_bot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

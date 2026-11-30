@@ -1,0 +1,14 @@
+{
+  "id": "exemple-evisu",
+  "titre": "Jean Evisu baggy brodé neuf",
+  "marque": "Evisu",
+  "taille_annoncee": "W34",
+  "prix": 39,
+  "etat": "Neuf avec étiquette",
+  "description": "Jean Evisu baggy neuf jamais porté. Dispo en W30 W32 W34 W36. Envoi rapide.",
+  "photos": ["photo1.jpg", "photo2.jpg"],
+  "photos_generiques": true,
+  "vendeur": {"evaluations": 2, "note": 5.0, "anciennete_jours": 12, "annonces_en_serie": true},
+  "marche": {"prix_neuf": 320, "comparables": [150, 180, 140, 210]},
+  "authenticite": {"logo": "douteux", "etiquette": "incoherent", "composition": "absent"}
+}

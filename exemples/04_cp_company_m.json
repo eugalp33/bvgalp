@@ -1,0 +1,12 @@
+{
+  "id": "exemple-cp-company",
+  "titre": "Sweat C.P. Company Diagonal Raised Fleece goggle",
+  "marque": "C.P. Company",
+  "taille_annoncee": "M",
+  "prix": 85,
+  "etat": "Très bon état",
+  "description": "Sweat C.P. Company avec lunettes sur la capuche, très peu porté.",
+  "photos": ["photo1.jpg", "photo2.jpg", "photo3.jpg", "photo4.jpg", "photo5.jpg"],
+  "vendeur": {"evaluations": 41, "note": 4.9, "anciennete_jours": 1500},
+  "marche": {"prix_neuf": 260, "comparables": [110, 120, 95]}
+}

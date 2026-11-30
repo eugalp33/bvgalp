@@ -1,0 +1,13 @@
+{
+  "id": "exemple-carhartt",
+  "titre": "Pantalon chino Carhartt WIP noir",
+  "marque": "Carhartt WIP",
+  "taille_annoncee": "W34 L32",
+  "prix": 35,
+  "etat": "Très bon état",
+  "description": "Chino Carhartt WIP coupe slim tapered. Tour de taille 90 cm, cuisse 30 cm à plat, bas 19 cm à plat, longueur 101 cm.",
+  "photos": ["photo1.jpg", "photo2.jpg", "photo3.jpg"],
+  "vendeur": {"evaluations": 230, "note": 4.9, "anciennete_jours": 2000},
+  "marche": {"prix_neuf": 99, "comparables": [35, 40, 30, 38]},
+  "authenticite": {"logo": "ok", "etiquette": "ok"}
+}
